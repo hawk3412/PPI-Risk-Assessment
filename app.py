@@ -64,16 +64,14 @@ try:
     )
     
     if input_method == "Single Patient Assessment":
-        st.sidebar.header("🔬 Laboratory Test Parameters")
+        st.header("🔬 Blood Test Parameters")
         
         # Create two-column layout to optimize space
         col1, col2 = st.columns(2)
         
         input_values = {}
         
-        # Hematology parameters
         with col1:
-            st.subheader("Hematology Indices")
             input_values['WBC'] = st.number_input("WBC (10³/µL)", value=7.0, min_value=0.0, format="%.2f")
             input_values['RBC'] = st.number_input("RBC (10⁶/µL)", value=4.5, min_value=0.0, format="%.2f")
             input_values['HGB'] = st.number_input("HGB (g/dL)", value=13.0, min_value=0.0, format="%.2f")
@@ -82,9 +80,12 @@ try:
             input_values['MCH'] = st.number_input("MCH (pg)", value=29.0, min_value=0.0, format="%.2f")
             input_values['MCHC'] = st.number_input("MCHC (g/dL)", value=33.0, min_value=0.0, format="%.2f")
             input_values['PLT'] = st.number_input("PLT (10³/µL)", value=250.0, min_value=0.0, format="%.2f")
+            input_values['LYMPH#'] = st.number_input("LYMPH# (10³/µL)", value=1.8, min_value=0.0, format="%.2f")
+            input_values['MONO#'] = st.number_input("MONO# (10³/µL)", value=0.5, min_value=0.0, format="%.2f")
+            input_values['NEUT#'] = st.number_input("NEUT# (10³/µL)", value=4.5, min_value=0.0, format="%.2f")
+            input_values['EO#'] = st.number_input("EO# (10³/µL)", value=0.15, min_value=0.0, format="%.2f")
         
         with col2:
-            st.subheader("Differential Count")
             input_values['LYMPH%'] = st.number_input("LYMPH%", value=25.0, min_value=0.0, max_value=100.0, format="%.2f")
             input_values['MONO%'] = st.number_input("MONO%", value=7.0, min_value=0.0, max_value=100.0, format="%.2f")
             input_values['NEUT%'] = st.number_input("NEUT%", value=65.0, min_value=0.0, max_value=100.0, format="%.2f")
@@ -93,19 +94,6 @@ try:
             input_values['RDW-CV'] = st.number_input("RDW-CV (%)", value=12.5, min_value=0.0, format="%.2f")
             input_values['PDW'] = st.number_input("PDW (fL)", value=15.0, min_value=0.0, format="%.2f")
             input_values['MPV'] = st.number_input("MPV (fL)", value=9.5, min_value=0.0, format="%.2f")
-        
-        # Absolute cell counts and other indices
-        col3, col4 = st.columns(2)
-        
-        with col3:
-            st.subheader("Absolute Cell Count")
-            input_values['LYMPH#'] = st.number_input("LYMPH# (10³/µL)", value=1.8, min_value=0.0, format="%.2f")
-            input_values['MONO#'] = st.number_input("MONO# (10³/µL)", value=0.5, min_value=0.0, format="%.2f")
-            input_values['NEUT#'] = st.number_input("NEUT# (10³/µL)", value=4.5, min_value=0.0, format="%.2f")
-            input_values['EO#'] = st.number_input("EO# (10³/µL)", value=0.15, min_value=0.0, format="%.2f")
-        
-        with col4:
-            st.subheader("Other Indices")
             input_values['BASO#'] = st.number_input("BASO# (10³/µL)", value=0.05, min_value=0.0, format="%.2f")
             input_values['PCT'] = st.number_input("PCT (%)", value=0.24, min_value=0.0, format="%.2f")
             input_values['P-LCR'] = st.number_input("P-LCR (%)", value=27.0, min_value=0.0, format="%.2f")
