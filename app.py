@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
-# 页面配置
+# Page configuration
 st.set_page_config(
     page_title="PPI Risk Assessment",
     page_icon="🏥",
@@ -12,7 +12,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# 自定义CSS样式
+# Custom CSS styling
 st.markdown("""
 <style>
     .main {
@@ -42,11 +42,11 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# 标题
+# Title
 st.title("🏥 PPI Risk Assessment for Older Hip Fracture Patients")
 st.markdown("---")
 
-# 加载模型
+# Load model
 @st.cache_resource
 def load_model():
     with open('XGB.pkl', 'rb') as f:
@@ -55,25 +55,25 @@ def load_model():
 try:
     model = load_model()
     
-    # 侧边栏 - 输入方式选择
-    st.sidebar.header("📊 输入方式")
+    # Sidebar - Input method selection
+    st.sidebar.header("📊 Input Method")
     input_method = st.sidebar.radio(
-        "选择输入方式:",
-        ["单患者评估", "批量上传CSV"],
+        "Select input method:",
+        ["Single Patient Assessment", "Batch CSV Upload"],
         label_visibility="collapsed"
     )
     
-    if input_method == "单患者评估":
-        st.sidebar.header("🔬 实验室检查参数")
+    if input_method == "Single Patient Assessment":
+        st.sidebar.header("🔬 Laboratory Test Parameters")
         
-        # 创建两列布局以优化空间
+        # Create two-column layout to optimize space
         col1, col2 = st.columns(2)
         
         input_values = {}
         
-        # 血液学参数
+        # Hematology parameters
         with col1:
-            st.subheader("血液学指标")
+            st.subheader("Hematology Indices")
             input_values['WBC'] = st.number_input("WBC (10³/µL)", value=7.0, min_value=0.0, format="%.2f")
             input_values['RBC'] = st.number_input("RBC (10⁶/µL)", value=4.5, min_value=0.0, format="%.2f")
             input_values['HGB'] = st.number_input("HGB (g/dL)", value=13.0, min_value=0.0, format="%.2f")
@@ -84,7 +84,7 @@ try:
             input_values['PLT'] = st.number_input("PLT (10³/µL)", value=250.0, min_value=0.0, format="%.2f")
         
         with col2:
-            st.subheader("细胞分类")
+            st.subheader("Differential Count")
             input_values['LYMPH%'] = st.number_input("LYMPH%", value=25.0, min_value=0.0, max_value=100.0, format="%.2f")
             input_values['MONO%'] = st.number_input("MONO%", value=7.0, min_value=0.0, max_value=100.0, format="%.2f")
             input_values['NEUT%'] = st.number_input("NEUT%", value=65.0, min_value=0.0, max_value=100.0, format="%.2f")
@@ -94,30 +94,30 @@ try:
             input_values['PDW'] = st.number_input("PDW (fL)", value=15.0, min_value=0.0, format="%.2f")
             input_values['MPV'] = st.number_input("MPV (fL)", value=9.5, min_value=0.0, format="%.2f")
         
-        # 绝对值和其他指标
+        # Absolute cell counts and other indices
         col3, col4 = st.columns(2)
         
         with col3:
-            st.subheader("绝对细胞计数")
+            st.subheader("Absolute Cell Count")
             input_values['LYMPH#'] = st.number_input("LYMPH# (10³/µL)", value=1.8, min_value=0.0, format="%.2f")
             input_values['MONO#'] = st.number_input("MONO# (10³/µL)", value=0.5, min_value=0.0, format="%.2f")
             input_values['NEUT#'] = st.number_input("NEUT# (10³/µL)", value=4.5, min_value=0.0, format="%.2f")
             input_values['EO#'] = st.number_input("EO# (10³/µL)", value=0.15, min_value=0.0, format="%.2f")
         
         with col4:
-            st.subheader("其他指标")
+            st.subheader("Other Indices")
             input_values['BASO#'] = st.number_input("BASO# (10³/µL)", value=0.05, min_value=0.0, format="%.2f")
             input_values['PCT'] = st.number_input("PCT (%)", value=0.24, min_value=0.0, format="%.2f")
             input_values['P-LCR'] = st.number_input("P-LCR (%)", value=27.0, min_value=0.0, format="%.2f")
             input_values['CRP'] = st.number_input("CRP (mg/L)", value=3.0, min_value=0.0, format="%.2f")
         
-        # 评估按钮
+        # Assessment button
         st.markdown("---")
         col1, col2, col3 = st.columns([1, 2, 1])
         
         with col2:
-            if st.button("🔍 进行风险评估", use_container_width=True):
-                # 准备特征数据
+            if st.button("🔍 Risk Assessment", use_container_width=True):
+                # Prepare feature data
                 feature_order = ['WBC', 'RBC', 'HGB', 'HCT', 'MCV', 'MCH', 'MCHC', 'PLT',
                                 'LYMPH%', 'MONO%', 'NEUT%', 'EO%', 'BASO%',
                                 'LYMPH#', 'MONO#', 'NEUT#', 'EO#', 'BASO#',
@@ -125,13 +125,13 @@ try:
                 
                 X = pd.DataFrame([input_values])[feature_order]
                 
-                # 预测
+                # Predict
                 prediction = model.predict(X)[0]
                 probability = model.predict_proba(X)[0]
                 
-                # 显示结果
+                # Display results
                 st.markdown("---")
-                st.subheader("📋 评估结果")
+                st.subheader("📋 Assessment Results")
                 
                 col1, col2 = st.columns(2)
                 
@@ -139,55 +139,55 @@ try:
                     if prediction == 1:
                         st.markdown(f"""
                         <div class="info-box">
-                        <h3>⚠️ 高风险</h3>
-                        <p>该患者被评估为<span class="risk-high">高PPI风险</span></p>
-                        <p>风险概率: <span class="risk-high">{probability[1]*100:.1f}%</span></p>
+                        <h3>⚠️ High Risk</h3>
+                        <p>This patient is assessed as <span class="risk-high">HIGH PPI RISK</span></p>
+                        <p>Risk Probability: <span class="risk-high">{probability[1]*100:.1f}%</span></p>
                         </div>
                         """, unsafe_allow_html=True)
                     else:
                         st.markdown(f"""
                         <div class="info-box">
-                        <h3>✅ 低风险</h3>
-                        <p>该患者被评估为<span class="risk-low">低PPI风险</span></p>
-                        <p>安全概率: <span class="risk-low">{probability[0]*100:.1f}%</span></p>
+                        <h3>✅ Low Risk</h3>
+                        <p>This patient is assessed as <span class="risk-low">LOW PPI RISK</span></p>
+                        <p>Safety Probability: <span class="risk-low">{probability[0]*100:.1f}%</span></p>
                         </div>
                         """, unsafe_allow_html=True)
                 
                 with col2:
-                    # 显示概率
+                    # Display probability
                     chart_data = pd.DataFrame({
-                        '分类': ['低风险', '高风险'],
-                        '概率': [probability[0]*100, probability[1]*100]
+                        'Category': ['Low Risk', 'High Risk'],
+                        'Probability': [probability[0]*100, probability[1]*100]
                     })
-                    st.bar_chart(chart_data.set_index('分类'), use_container_width=True)
+                    st.bar_chart(chart_data.set_index('Category'), use_container_width=True)
                 
-                # 临床建议
+                # Clinical recommendations
                 st.markdown("---")
-                st.subheader("💡 临床建议")
+                st.subheader("💡 Clinical Recommendations")
                 if prediction == 1:
                     st.warning("""
-                    • 建议加强监测和随访
-                    • 考虑采取预防性措施
-                    • 定期评估患者状况
-                    • 与临床医生进行充分沟通
+                    • Enhanced monitoring and follow-up recommended
+                    • Consider preventive measures
+                    • Regular patient status evaluation
+                    • Comprehensive communication with clinicians
                     """)
                 else:
                     st.success("""
-                    • 继续常规临床管理
-                    • 定期评估
-                    • 监测任何不良反应
+                    • Continue routine clinical management
+                    • Regular assessment
+                    • Monitor for any adverse reactions
                     """)
     
-    else:  # 批量上传CSV
-        st.subheader("📤 批量上传CSV文件")
+    else:  # Batch CSV upload
+        st.subheader("📤 Batch Upload CSV File")
         
-        uploaded_file = st.file_uploader("选择CSV文件", type=['csv'])
+        uploaded_file = st.file_uploader("Select CSV file", type=['csv'])
         
         if uploaded_file is not None:
             try:
                 df = pd.read_csv(uploaded_file)
                 
-                # 检查必需列
+                # Check required columns
                 feature_order = ['WBC', 'RBC', 'HGB', 'HCT', 'MCV', 'MCH', 'MCHC', 'PLT',
                                 'LYMPH%', 'MONO%', 'NEUT%', 'EO%', 'BASO%',
                                 'LYMPH#', 'MONO#', 'NEUT#', 'EO#', 'BASO#',
@@ -196,57 +196,57 @@ try:
                 missing_cols = [col for col in feature_order if col not in df.columns]
                 
                 if missing_cols:
-                    st.error(f"❌ CSV缺少以下列: {', '.join(missing_cols)}")
+                    st.error(f"❌ CSV is missing the following columns: {', '.join(missing_cols)}")
                 else:
-                    if st.button("🚀 开始批量评估", use_container_width=True):
+                    if st.button("🚀 Start Batch Assessment", use_container_width=True):
                         X = df[feature_order]
                         
-                        # 预测
+                        # Predict
                         predictions = model.predict(X)
                         probabilities = model.predict_proba(X)
                         
-                        # 创建结果DataFrame
+                        # Create results DataFrame
                         results_df = df.copy()
-                        results_df['风险等级'] = predictions.map({0: '低风险', 1: '高风险'})
-                        results_df['低风险概率(%)'] = (probabilities[:, 0] * 100).round(2)
-                        results_df['高风险概率(%)'] = (probabilities[:, 1] * 100).round(2)
+                        results_df['Risk Level'] = predictions.map({0: 'Low Risk', 1: 'High Risk'})
+                        results_df['Low Risk Probability (%)'] = (probabilities[:, 0] * 100).round(2)
+                        results_df['High Risk Probability (%)'] = (probabilities[:, 1] * 100).round(2)
                         
-                        # 显示结果
-                        st.subheader("✅ 评估完成")
-                        st.dataframe(results_df[['风险等级', '低风险概率(%)', '高风险概率(%)']], use_container_width=True)
+                        # Display results
+                        st.subheader("✅ Assessment Complete")
+                        st.dataframe(results_df[['Risk Level', 'Low Risk Probability (%)', 'High Risk Probability (%)']], use_container_width=True)
                         
-                        # 统计信息
+                        # Statistics
                         col1, col2, col3 = st.columns(3)
                         with col1:
-                            st.metric("总患者数", len(results_df))
+                            st.metric("Total Patients", len(results_df))
                         with col2:
                             high_risk = (predictions == 1).sum()
-                            st.metric("高风险患者", high_risk)
+                            st.metric("High Risk Patients", high_risk)
                         with col3:
                             low_risk = (predictions == 0).sum()
-                            st.metric("低风险患者", low_risk)
+                            st.metric("Low Risk Patients", low_risk)
                         
-                        # 下载结果
+                        # Download results
                         csv = results_df.to_csv(index=False)
                         st.download_button(
-                            label="📥 下载结果 (CSV)",
+                            label="📥 Download Results (CSV)",
                             data=csv,
                             file_name="ppi_assessment_results.csv",
                             mime="text/csv"
                         )
             
             except Exception as e:
-                st.error(f"❌ 文件处理错误: {str(e)}")
+                st.error(f"❌ File processing error: {str(e)}")
 
 except Exception as e:
-    st.error(f"❌ 模型加载错误: {str(e)}")
-    st.info("确保 XGB.pkl 文件在应用目录中")
+    st.error(f"❌ Model loading error: {str(e)}")
+    st.info("Make sure XGB.pkl file is in the application directory")
 
-# 页脚信息
+# Footer information
 st.markdown("---")
 st.markdown("""
 <div style='text-align: center; color: #666; font-size: 0.9em'>
     <p>🔬 PPI Risk Assessment Tool v1.0</p>
-    <p>此工具仅用于临床参考，不能替代专业医学意见</p>
+    <p>This tool is for clinical reference only and cannot replace professional medical advice</p>
 </div>
 """, unsafe_allow_html=True)
